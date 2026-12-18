@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'stronghold-radar-source.zip'
+      - 'radar-fabric-1.21.11-source.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -28,8 +28,7 @@ jobs:
           gradle-version: '9.2.1'
 
       - name: Extract ZIP
-        run: |
-          unzip -q stronghold-radar-source.zip -d source
+        run: unzip -q radar-fabric-1.21.11-source.zip -d source
 
       - name: Build Mod
         run: |
