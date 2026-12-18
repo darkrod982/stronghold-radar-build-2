@@ -1,0 +1,48 @@
+
+name: Build Stronghold Radar
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'stronghold-radar-source.zip'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+
+      - name: Extract ZIP
+        run: |
+          unzip -q stronghold-radar-source.zip -d source
+
+      - name: Build Mod
+        run: |
+          PROJECT_DIR="$(dirname "$(find source -type f -name build.gradle -print -quit)")"
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "build.gradle not found!"
+            exit 1
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          gradle -p "$PROJECT_DIR" build
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Stronghold-Radar-JAR
+          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
